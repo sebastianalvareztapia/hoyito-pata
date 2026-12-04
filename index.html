@@ -300,6 +300,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* celular: sin textos informativos abajo ni botón cerrar */
 @media (pointer:coarse){#toast,.legend,.alert p{display:none!important}#closeBtn{display:none!important}}
+
+/* botón volver al menú */
+.back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(16px,env(safe-area-inset-right,0px));pointer-events:auto;z-index:20;display:flex;align-items:center;gap:6px;
+  min-height:40px;padding:6px 14px;background:var(--navy);color:#fff;border:3px solid var(--lime);clip-path:var(--notch);font:400 18px var(--display);cursor:pointer}
+.back span{color:var(--lime);font-size:12px}
+.back:hover,.back:active{background:var(--lime);color:var(--navy)}.back:hover span,.back:active span{color:var(--navy)}
+@media (max-width:600px){.back{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 172px);left:max(16px,env(safe-area-inset-left,0px));right:auto;font-size:15px;min-height:36px;padding:4px 10px}}
 </style>
 </head>
 <body>
@@ -312,6 +319,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="splat"></div>
 
 <div class="hud" id="hud" hidden>
+  <button class="back" id="backBtn" type="button" aria-label="Volver al menú"><span aria-hidden="true">◀</span> Menú</button>
   <div class="topbar">
     <div class="chip me" id="meBox">
       <div class="lbl"><span>Energía</span><span id="meEn">100</span></div>
@@ -455,7 +463,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <div class="chip"><span>Patás dadas</span><b id="oDadas">0</b></div>
       <div class="chip"><span>Amagues</span><b id="oAma">0</b></div>
     </div>
-    <div class="pick"><button class="play" id="againBtn" type="button">Revancha</button><a class="donate" href="https://link.mercadopago.cl/juego" target="_blank" rel="noopener"><span class="heart" aria-hidden="true"></span>Dona</a><button class="play next" id="nextBtn" type="button" hidden>Siguiente etapa</button></div>
+    <div class="pick"><button class="play" id="againBtn" type="button">Revancha</button><a class="donate" href="https://link.mercadopago.cl/juego" target="_blank" rel="noopener"><span class="heart" aria-hidden="true"></span>Dona</a><button class="play next" id="nextBtn" type="button" hidden>Siguiente etapa</button><button class="play next" id="menuBtn" type="button">Menú</button></div>
   </div>
 </div>
 
@@ -2224,7 +2232,16 @@ function finish(won){
   $('#oPos').textContent=pos+'º';$('#oHoy').textContent=stats.hoy;$('#oDadas').textContent=stats.dadas;$('#oAma').textContent=stats.ama;
   $('#hud').hidden=true;$('#touch').hidden=true;$('#marker').hidden=true;$('#over').hidden=false;setAmb(null);if(won)sfx.win();
 }
-$('#playBtn').addEventListener('click',()=>{audioOn();fadeTo(start);});$('#againBtn').addEventListener('click',()=>{audioOn();fadeTo(start);});
+$('#playBtn').addEventListener('click',()=>{audioOn();fadeTo(start);});
+function toMenu(){fadeTo(()=>{try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}
+  mg.on=false;mg.stopped=true;$('#pbar').hidden=true;
+  Object.assign(game,{mode:'menu',phase:'rally',victim:null,pw:null,outCount:0});
+  ['#hud','#touch','#marker','#over','#alert'].forEach(q=>{const el=$(q);if(el)el.hidden=true;});
+  setAmb(null);buildStage(chosenStage);const SI=STAGE_INFO[STAGE];
+  resetEntity(player,SI.player[0],SI.player[1]);kids.forEach(k=>resetEntity(k,SI.ball[0],SI.ball[1]));placeDemo();
+  $('#menu').hidden=false;showShot();});}
+$('#backBtn').addEventListener('click',e=>{e.stopPropagation();toMenu();});
+$('#menuBtn').addEventListener('click',toMenu);$('#againBtn').addEventListener('click',()=>{audioOn();fadeTo(start);});
 $('#nextBtn').addEventListener('click',()=>{const ni=STAGE_ORDER.indexOf(STAGE)+1;if(ni<STAGE_ORDER.length){setStage(STAGE_ORDER[ni]);audioOn();fadeTo(start);}});
 function setStage(id){chosenStage=id;document.querySelectorAll('#stagePick button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.s===id)));showShot();}
 let SHOOT=false;const SHOTS={};

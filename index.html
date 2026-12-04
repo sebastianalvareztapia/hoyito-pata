@@ -297,6 +297,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .heart{width:16px;height:14px;background:var(--pink);clip-path:polygon(0 15%,15% 0,35% 0,50% 15%,65% 0,85% 0,100% 15%,100% 45%,50% 100%,0 45%)}
 .donate:hover .heart{background:#fff}
 .card .pick .donate{flex:0 0 auto}
+
+/* celular: sin textos informativos abajo ni botón cerrar */
+@media (pointer:coarse){#toast,.legend,.alert p{display:none!important}#closeBtn{display:none!important}}
 </style>
 </head>
 <body>
